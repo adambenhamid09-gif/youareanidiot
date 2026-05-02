@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+}
+
+/* IMAGE FULLSCREEN */
+#main {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+/* POPUP */
+.popup {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  background: #111;
+  border: 2px solid white;
+  display: flex;
+  flex-direction: column;
+}
+
+/* close button */
+.close {
+  background: red;
+  color: white;
+  border: none;
+  height: 20px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.popup img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* overlay */
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: black;
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<img id="main" src="weird1.png">
+
+<audio id="sound" src="noise.mp3" loop></audio>
+
+<div id="overlay"></div>
+
+<script>
+
+let toggle = false;
+let triggered = false;
+
+const main = document.getElementById("main");
+const sound = document.getElementById("sound");
+const overlay = document.getElementById("overlay");
+
+/* 🔊 sound start */
+document.body.addEventListener("click", () => {
+  sound.volume = 1;
+  sound.play();
+}, { once: true });
+
+/* 🔄 IMAGE LOOP (FIXED) */
+setInterval(() => {
+  toggle = !toggle;
+  main.src = toggle ? "weird1.png" : "weird2.png";
+}, 1000);
+
+/* 💀 SCREEN SHAKE */
+setInterval(() => {
+  document.body.style.transform =
+    `translate(${(Math.random()-0.5)*6}px,
+               ${(Math.random()-0.5)*6}px)`;
+}, 50);
+
+/* 💥 POPUPS */
+function explode() {
+
+  if (triggered) return;
+  triggered = true;
+
+  /* 🌑 overlay build-up */
+  let intensity = 0;
+  setInterval(() => {
+    intensity += 0.02;
+    overlay.style.opacity = Math.min(intensity, 0.6);
+  }, 200);
+
+  for (let i = 0; i < 10; i++) {
+
+    const popup = document.createElement("div");
+    popup.className = "popup";
+
+    const btn = document.createElement("button");
+    btn.className = "close";
+    btn.innerText = "X";
+
+    const img = document.createElement("img");
+
+    /* 🖼️ alternate images */
+    img.src = i % 2 === 0 ? "weird1.png" : "weird2.png";
+
+    popup.appendChild(btn);
+    popup.appendChild(img);
+    document.body.appendChild(popup);
+
+    let x = Math.random() * (window.innerWidth - 160);
+    let y = Math.random() * (window.innerHeight - 160);
+
+    popup.style.left = x + "px";
+    popup.style.top = y + "px";
+
+    btn.onclick = () => popup.remove();
+
+    /* ⚡ SPEED LEVELS (2 each) */
+    let speed;
+
+    if (i < 2) speed = 5;        // 🐢 lent
+    else if (i < 4) speed = 12;  // ⚡ moyen
+    else if (i < 6) speed = 25;  // 🚀 rapide
+    else if (i < 8) speed = 45;  // 💀 très rapide
+    else speed = 80;             // ☠️ chaos
+
+    setInterval(() => {
+      x += (Math.random() - 0.5) * speed;
+      y += (Math.random() - 0.5) * speed;
+
+      x = Math.max(0, Math.min(window.innerWidth - 160, x));
+      y = Math.max(0, Math.min(window.innerHeight - 160, y));
+
+      popup.style.left = x + "px";
+      popup.style.top = y + "px";
+    }, 40);
+
+    /* ☠️ chaos final group */
+    if (i >= 8) {
+      setInterval(() => {
+        popup.style.transform =
+          `rotate(${Math.random() * 360}deg)
+           scale(${0.8 + Math.random()})`;
+      }, 80);
+    }
+  }
+}
+
+/* click trigger */
+main.onclick = explode;
+
+</script>
+
+</body>
+</html>
